@@ -1,168 +1,29 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>جون ❤️ ملاك – بين قلبين</title>
-<style>
-:root{color-scheme:dark;--bg:#100d16;--card:#1d1725;--pink:#ff6fae;--muted:#c9b8ca;--line:#443349}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#39203c 0,#100d16 48%);color:#fff;font-family:Arial,Tahoma,sans-serif;min-height:100vh;padding:18px}
-main{max-width:650px;margin:auto}.card{background:#1d1725ed;border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0005}
-h1,h2{text-align:center;margin:8px 0 14px}h1{color:#ff9bc5;font-size:25px}h2{font-size:19px}.sub{text-align:center;color:var(--muted);line-height:1.8}
-button,input,textarea{font:inherit;border-radius:12px;padding:13px;border:1px solid var(--line);width:100%;margin:6px 0;background:#100d16;color:#fff}
-button{background:linear-gradient(90deg,#d84d91,#914b9e);border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#35283e;border:1px solid var(--line)}button:disabled{opacity:.55}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-.hidden{display:none!important}.status{color:#ffd0e4;text-align:center;min-height:24px;line-height:1.6}
-.small{font-size:13px;color:var(--muted);line-height:1.7}.pill{display:inline-block;background:#3a263e;border:1px solid var(--line);padding:6px 11px;border-radius:30px;color:#ffd0e4}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.num{background:#33263b;border:1px solid #614366;padding:13px 5px}.num.selected{background:#b94383}
-textarea{min-height:82px;resize:vertical}.answer{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:#140f1b;white-space:pre-wrap;line-height:1.7}
-hr{border:0;border-top:1px solid var(--line);margin:16px 0}
-</style>
-</head>
-<body><main>
-<section class="card">
-<h1>جون ❤️ ملاك</h1><div class="sub">بين قلبين — مساحة خاصة ليكم أنتم الاتنين</div>
-<div class="status" id="status">جاري تجهيز اللعبة…</div>
-<div id="loginBox"><button id="loginBtn">الدخول بحساب جوجل</button><div class="small">كل واحد يدخل بحسابه الشخصي على جوجل.</div></div>
-<div id="roomBox" class="hidden">
-<div class="small" id="who"></div>
-<h2>الغرفة الخاصة</h2>
-<button id="createBtn">إنشاء غرفة جديدة</button>
-<hr><input id="roomCode" placeholder="اكتب كود الغرفة" maxlength="8" autocomplete="off">
-<button id="joinBtn" class="secondary">دخول الغرفة بالكود</button>
-</div>
-<div id="gameBox" class="hidden">
-<div class="row"><span class="pill" id="roomLabel">الغرفة</span><span class="pill" id="playersLabel">الأعضاء: 1/2</span></div>
-<p class="sub">اختاروا رقمًا، وبعدها اكتبوا الإجابة. كل إجابة هتظهر للطرف التاني.</p>
-<h2>الأسئلة</h2><div class="grid" id="questionGrid"></div>
-<h2>التحديات</h2><div class="grid" id="challengeGrid"></div>
-<div id="activePanel" class="hidden">
-<hr><h2 id="promptTitle"></h2><p id="promptText" class="sub"></p>
-<textarea id="answerInput" placeholder="اكتب إجابتك هنا…"></textarea>
-<button id="sendAnswer">إرسال الإجابة</button>
-<div class="small">إجابتك هتظهر للطرف التاني داخل نفس الغرفة.</div>
-</div>
-<hr><h2>الإجابات</h2><div id="answersList" class="small">لسه مفيش إجابات.</div>
-<button id="leaveBtn" class="secondary">الخروج من عرض الغرفة</button>
-</div>
-</section>
-</main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, get, set, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
-const firebaseConfig={
- apiKey:"AIzaSyBAZN3AGxQBaNxFG5nQBIRCh1wy_8leH7w",
- authDomain:"john-malak-game.firebaseapp.com",
- databaseURL:"https://john-malak-game-default-rtdb.europe-west1.firebasedatabase.app",
- projectId:"john-malak-game",
- storageBucket:"john-malak-game.firebasestorage.app",
- messagingSenderId:"223342584543",
- appId:"1:223342584543:web:13ee48990938ac972c3f6a",
- measurementId:"G-31EV20R6H6"
-};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
-const $=id=>document.getElementById(id);
-const questions=[
-"إيه أكتر موقف خلّاك تحس إننا قريبين من بعض؟","إيه الحاجة اللي بتحبها في طريقة كلامنا؟",
-"إيه ذكرى نفسك نكررها سوا؟","إيه أكتر حاجة بتطمنك؟",
-"لو هنقضي يوم كامل سوا، تحب نعمل إيه؟","إيه أغنية بتفكرك بينا؟",
-"إيه صفة نفسك نفضل محافظين عليها في علاقتنا؟","إيه أكتر حاجة بتضحكك مني؟",
-"إيه مكان نفسك نزوره سوا؟","إيه كلمة بتحب تسمعها؟",
-"إيه أول انطباع أخدته عني؟","إيه حاجة جديدة نفسك نتعلمها سوا؟",
-"إيه أكتر وقت بتحب نتكلم فيه؟","إيه هدية بسيطة تفرحك؟",
-"إيه هدف نفسك نحققه سوا؟","إيه أكتر حاجة بتقدّرها في وجودي؟",
-"احكي عن يوم جميل نفسك تعيشه معايا.","إيه عادة لطيفة تحب نعملها؟",
-"إيه حاجة نفسك أفتكرها دايمًا؟","اختار ذكرى بينا واحكي ليه بتحبها."
-];
-const challenges=[
-"قول 3 حاجات حلوة في الطرف التاني.","اكتب رسالة امتنان قصيرة.",
-"اختار أغنية وقل ليه اخترتها.","احكي موقف مضحك حصل بينا.",
-"اقترح خروجة بسيطة لينا.","اكتب أمنية تتمنى تتحقق لينا.",
-"قول مجاملة صادقة للطرف التاني.","احكي عن ذكرى بتحبها.",
-"اختار اسم دلع لطيف للطرف التاني.","اكتب 3 حاجات نفسك تجربوها سوا.",
-"احكي عن حاجة اتعلمتها من الطرف التاني.","اكتب رسالة تشجيع.",
-"قول أكتر صفة بتقدّرها.","اقترح فيلم تشوفوه سوا.",
-"احكي عن موقف حسّسك بالاهتمام.","اكتب وعد بسيط تقدر تلتزم بيه.",
-"اختار صورة أو ذكرى بتحبها واحكي عنها.","قول حاجة نفسك تشكر الطرف التاني عليها.",
-"اكتب عنوان لفصل جديد في حكايتكم.","اقترح نشاط لطيف تعملوه قريب."
-];
-let user=null,room=null,unsubs=[];
-const say=t=>{$("status").textContent=t};
-const clean=()=>{unsubs.forEach(f=>f());unsubs=[]};
-const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("");
-function drawGrid(id,items,type){
- const el=$(id);el.innerHTML="";
- items.forEach((t,i)=>{const b=document.createElement("button");b.className="num";b.textContent=i+1;b.title=t;b.onclick=()=>selectItem(type,i,t);el.appendChild(b)});
-}
-async function selectItem(type,index,prompt){
- if(!room)return;
- $("activePanel").classList.remove("hidden");$("promptTitle").textContent=(type==="q"?"سؤال ":"تحدي ")+(index+1);$("promptText").textContent=prompt;
- $("answerInput").value="";$("answerInput").dataset.key=type+"-"+index;
- document.querySelectorAll(".num").forEach(b=>b.classList.remove("selected"));
-}
-async function enterRoom(c,create=false){
- c=c.toUpperCase().replace(/[^A-Z0-9]/g,"");
- if(c.length!==5){say("كود الغرفة لازم يكون 5 حروف أو أرقام.");return}
- say("جاري فتح الغرفة…");
- const metaRef=ref(db,`rooms/${c}/meta`);
- try{
-  if(create){
-   const m=await get(metaRef);
-   if(m.exists()){say("الكود مستخدم بالفعل، جرّب إنشاء غرفة تانية.");return}
-   await set(metaRef,{createdBy:user.uid,createdAt:Date.now()});
-  }else{
-   const m=await get(metaRef);
-   if(!m.exists()){say("الكود مش موجود. راجع الكود وحاول تاني.");return}
-  }
-  const memberRef=ref(db,`rooms/${c}/members/${user.uid}`);
-  const existing=await get(memberRef);
-  if(!existing.exists())await set(memberRef,true);
-  room=c;
-  $("roomBox").classList.add("hidden");$("gameBox").classList.remove("hidden");
-  $("roomLabel").textContent="كود الغرفة: "+c;
-  say("دخلت الغرفة بنجاح.");
-  listenRoom();
- }catch(e){console.error(e);say("ماقدرناش ندخل الغرفة. ممكن تكون ممتلئة أو القواعد لسه ما اتنشرتش. ("+(e.code||"خطأ")+")")}
-}
-function listenRoom(){
- clean();
- const membersRef=ref(db,`rooms/${room}/members`);
- unsubs.push(onValue(membersRef,s=>{
-  const n=s.exists()?Object.keys(s.val()).length:0;
-  $("playersLabel").textContent=`الأعضاء: ${n}/2`;
- }));
- const answersRef=ref(db,`rooms/${room}/answers`);
- unsubs.push(onValue(answersRef,s=>{
-  const box=$("answersList");box.innerHTML="";
-  if(!s.exists()){box.textContent="لسه مفيش إجابات.";return}
-  Object.entries(s.val()).forEach(([uid,items])=>Object.entries(items||{}).forEach(([key,a])=>{
-   const d=document.createElement("div");d.className="answer";
-   const name=uid===user.uid?"إجابتك":"إجابة الطرف التاني";
-   d.textContent=name+" — "+(a.title||key)+"\n"+(a.text||"");
-   box.appendChild(d);
-  }));
- }));
-}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>جون وملاك</title><style>
+body{margin:0;padding:16px;background:#130e19;color:white;font-family:Arial;min-height:100vh}main{max-width:620px;margin:auto}.card{background:#241a2b;padding:18px;border-radius:18px;border:1px solid #63405f}h1,h2{text-align:center;color:#ff91bd}button,input,textarea{box-sizing:border-box;width:100%;padding:13px;margin:6px 0;border-radius:11px;border:1px solid #60445f;background:#160f1b;color:white;font:inherit}button{background:#b94d88;border:0;font-weight:bold}.secondary{background:#403047}.hidden{display:none}.status,.sub{text-align:center;line-height:1.8}.status{color:#ffd0e4;min-height:28px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.num{background:#403047}.num.selected{background:#b94d88}.row{display:flex;gap:8px}.row>*{flex:1}.pill{background:#403047;padding:8px;border-radius:20px;font-size:13px}.answer{white-space:pre-wrap;background:#160f1b;padding:12px;border-radius:10px;margin:8px 0}.small{color:#d4bfd2;font-size:13px}textarea{min-height:85px}hr{border:0;border-top:1px solid #60445f;margin:18px 0}</style></head><body><main><section class="card">
+<h1>جون ❤️ ملاك</h1><p class="sub">بين قلبين — مساحة خاصة ليكم أنتم الاتنين</p><div id="status" class="status">جاري التجهيز…</div>
+<div id="loginBox"><button id="loginBtn">الدخول بحساب جوجل</button><p class="small">كل واحد يدخل بحسابه الخاص.</p></div>
+<div id="roomBox" class="hidden"><p id="who" class="small"></p><h2>الغرفة الخاصة</h2><button id="createBtn">إنشاء غرفة جديدة</button><hr><input id="roomCode" maxlength="5" placeholder="اكتب كود الغرفة من 5 خانات"><button id="joinBtn" class="secondary">دخول الغرفة بالكود</button></div>
+<div id="gameBox" class="hidden"><div class="row"><span id="roomLabel" class="pill"></span><span id="playersLabel" class="pill"></span></div><p class="sub">اختار سؤال أو تحدي واكتب إجابتك؛ هتظهر للطرف التاني.</p><h2>الأسئلة</h2><div id="questionGrid" class="grid"></div><h2>التحديات</h2><div id="challengeGrid" class="grid"></div><div id="activePanel" class="hidden"><hr><h2 id="promptTitle"></h2><p id="promptText" class="sub"></p><textarea id="answerInput" placeholder="اكتب إجابتك هنا"></textarea><button id="sendAnswer">إرسال الإجابة</button></div><hr><h2>الإجابات</h2><div id="answersList" class="small">لسه مفيش إجابات.</div><button id="leaveBtn" class="secondary">الرجوع لشاشة الغرفة</button></div>
+</section></main><script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getDatabase,ref,get,set,onValue}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+const cfg={apiKey:"AIzaSyBAZN3AGxQBaNxFG5nQBIRCh1wy_8leH7w",authDomain:"john-malak-game.firebaseapp.com",databaseURL:"https://john-malak-game-default-rtdb.europe-west1.firebasedatabase.app",projectId:"john-malak-game",storageBucket:"john-malak-game.firebasestorage.app",messagingSenderId:"223342584543",appId:"1:223342584543:web:13ee48990938ac972c3f6a",measurementId:"G-31EV20R6H6"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getDatabase(app),$=x=>document.getElementById(x);let user=null,room=null,offs=[];
+const Q=["إيه أكتر موقف خلّاك تحس إننا قريبين؟","إيه الحاجة اللي بتحبها في كلامنا؟","إيه ذكرى نفسك نكررها؟","إيه أكتر حاجة بتطمنك؟","لو هنقضي يوم سوا نعمل إيه؟","إيه أغنية بتفكرك بينا؟","إيه صفة تحب نحافظ عليها؟","إيه أكتر حاجة بتضحكك مني؟","إيه مكان نفسك نزوره؟","إيه كلمة بتحب تسمعها؟","إيه أول انطباع أخدته عني؟","إيه حاجة نتعلمها سوا؟","إيه وقت بتحب نتكلم فيه؟","إيه هدية بسيطة تفرحك؟","إيه هدف نحققه سوا؟","إيه أكتر حاجة بتقدّرها؟","احكي عن يوم جميل نفسك تعيشه معايا.","إيه عادة لطيفة نعملها؟","إيه حاجة نفسك أفتكرها؟","اختار ذكرى بتحبها واحكي عنها."];
+const C=["قول 3 حاجات حلوة في الطرف التاني.","اكتب رسالة امتنان قصيرة.","اختار أغنية وقل ليه.","احكي موقف مضحك بينا.","اقترح خروجة بسيطة.","اكتب أمنية لينا.","قول مجاملة صادقة.","احكي عن ذكرى بتحبها.","اختار اسم دلع لطيف.","اكتب 3 حاجات نجربها سوا.","احكي حاجة اتعلمتها مني.","اكتب رسالة تشجيع.","قول صفة بتقدّرها.","اقترح فيلم نشوفه.","احكي موقف حسّسك بالاهتمام.","اكتب وعد بسيط.","احكي عن ذكرى بتحبها.","قول حاجة تشكرني عليها.","اكتب عنوان لفصل جديد.","اقترح نشاط نعمله قريب."];
+const say=t=>$("status").textContent=t;function stop(){offs.forEach(f=>f());offs=[]}function code(){let s="",a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function grid(id,arr,type){arr.forEach((v,i)=>{let b=document.createElement("button");b.className="num";b.textContent=i+1;b.onclick=()=>{document.querySelectorAll(".num").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("activePanel").classList.remove("hidden");$("promptTitle").textContent=(type==="q"?"سؤال ":"تحدي ")+(i+1);$("promptText").textContent=v;$("answerInput").value="";$("answerInput").dataset.key=type+"-"+i};$(id).appendChild(b)})}
+async function enter(c,create=false){c=c.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==5)return say("الكود لازم يكون 5 خانات.");say("جاري فتح الغرفة…");try{
+let base="rooms/"+c,mr=ref(db,base+"/meta"),a=ref(db,base+"/members/slot1"),b=ref(db,base+"/members/slot2");
+if(create){if((await get(mr)).exists())return say("الكود مستخدم، جرّب تاني.");await set(mr,{createdBy:user.uid,createdAt:Date.now()});await set(a,user.uid)}
+else{let m=await get(mr);if(!m.exists())return say("كود الغرفة غير موجود.");let [x,y]=await Promise.all([get(a),get(b)]),one=x.val(),two=y.val();if(one===user.uid||two===user.uid){}else if(!one&&m.child("createdBy").val()===user.uid)await set(a,user.uid);else if(one&&!two&&one!==user.uid)await set(b,user.uid);else return say("الغرفة اكتمل فيها لاعبان بالفعل أو لا يمكن الانضمام إليها.")}
+let [x,y]=await Promise.all([get(a),get(b)]);if(x.val()!==user.uid&&y.val()!==user.uid)return say("تعذر تأكيد عضويتك.");room=c;$("roomBox").classList.add("hidden");$("gameBox").classList.remove("hidden");$("roomLabel").textContent="كود الغرفة: "+c;say("دخلت الغرفة بنجاح.");listen()
+}catch(e){console.error(e);say("فشل الدخول: "+(e.code||e.message||"راجع قواعد قاعدة البيانات"))}}
+function listen(){stop();offs.push(onValue(ref(db,"rooms/"+room+"/members"),s=>{let v=s.val()||{};$("playersLabel").textContent="الأعضاء: "+((v.slot1?1:0)+(v.slot2?1:0))+"/2"}));offs.push(onValue(ref(db,"rooms/"+room+"/answers"),s=>{let box=$("answersList");box.innerHTML="";if(!s.exists()){box.textContent="لسه مفيش إجابات.";return}Object.entries(s.val()).forEach(([uid,items])=>Object.entries(items||{}).forEach(([k,a])=>{let d=document.createElement("div");d.className="answer";d.textContent=(uid===user.uid?"إجابتك":"إجابة الطرف التاني")+" — "+(a.title||k)+"\n"+(a.text||"");box.appendChild(d)}))}))}
 $("loginBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){say("تعذر تسجيل الدخول: "+(e.code||e.message))}};
-$("createBtn").onclick=async()=>{const c=code();await enterRoom(c,true)};
-$("joinBtn").onclick=()=>enterRoom($("roomCode").value,false);
-$("sendAnswer").onclick=async()=>{
- const text=$("answerInput").value.trim(),key=$("answerInput").dataset.key;
- if(!text||!key)return say("اكتب إجابتك الأول.");
- try{
-  const title=$("promptTitle").textContent;
-  await set(ref(db,`rooms/${room}/answers/${user.uid}/${key}`),{title,text,updatedAt:Date.now()});
-  say("اترسلت إجابتك وظهرت في الغرفة.");
- }catch(e){say("تعذر إرسال الإجابة. راجع قواعد قاعدة البيانات.")}
-};
-$("leaveBtn").onclick=()=>{clean();room=null;$("gameBox").classList.add("hidden");$("roomBox").classList.remove("hidden");say("خرجت من عرض الغرفة.")}
-drawGrid("questionGrid",questions,"q");drawGrid("challengeGrid",challenges,"c");
-onAuthStateChanged(auth,u=>{
- user=u;
- if(u){$("loginBox").classList.add("hidden");$("roomBox").classList.remove("hidden");$("who").textContent="مسجل الدخول: "+(u.displayName||u.email||"حساب جوجل");say("أهلًا بيك. أنشئ غرفة أو ادخل بكود ملاك.");}
- else{$("loginBox").classList.remove("hidden");$("roomBox").classList.add("hidden");say("سجّل الدخول بحساب جوجل للبدء.");}
-});
+$("createBtn").onclick=()=>enter(code(),true);$("joinBtn").onclick=()=>enter($("roomCode").value);
+$("sendAnswer").onclick=async()=>{let t=$("answerInput").value.trim(),k=$("answerInput").dataset.key;if(!t||!k)return say("اكتب إجابتك الأول.");try{await set(ref(db,"rooms/"+room+"/answers/"+user.uid+"/"+k),{title:$("promptTitle").textContent,text:t,updatedAt:Date.now()});say("اترسلت إجابتك.")}catch(e){say("تعذر إرسال الإجابة: "+(e.code||"راجع القواعد"))}};
+$("leaveBtn").onclick=()=>{stop();room=null;$("gameBox").classList.add("hidden");$("roomBox").classList.remove("hidden");say("رجعت لشاشة الغرفة.")};
+grid("questionGrid",Q,"q");grid("challengeGrid",C,"c");onAuthStateChanged(auth,u=>{user=u;if(u){$("loginBox").classList.add("hidden");$("roomBox").classList.remove("hidden");$("who").textContent="مسجل الدخول: "+(u.displayName||u.email||"حساب جوجل");say("أهلًا بيك. أنشئ غرفة أو ادخل بكود ملاك.")}else{$("loginBox").classList.remove("hidden");$("roomBox").classList.add("hidden");say("سجّل الدخول بحساب جوجل للبدء.")}});
 </script></body></html>
