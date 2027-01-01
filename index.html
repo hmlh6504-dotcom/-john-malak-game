@@ -25,10 +25,10 @@ input,textarea{background:#130f19;color:#fff}button{background:#a94379;color:whi
 <textarea id="answer" rows="3" placeholder="اكتب إجابتك هنا..."></textarea><button class="green" id="send">إرسال</button>
 <div class="answer" id="mine"></div><div class="answer" id="theirs"></div><h3>إجاباتكم السابقة 💗</h3><div id="history"><p class="small">لسه مفيش إجابات محفوظة.</p></div>
 <button id="back">الرجوع للوحة الأرقام</button></div>
-<div class="card" id="chatCard"><h2>💬 دردشتكم الخاصة</h2><p class="small">اتكلموا براحتكم بعيد عن الأسئلة والتحديات.</p><div id="chatMessages" style="max-height:260px;overflow:auto;background:#17111e;border-radius:14px;padding:10px"><p class="small">لسه مفيش رسائل.</p></div><textarea id="chatInput" rows="2" placeholder="اكتب رسالة..." maxlength="1000"></textarea><button class="green" id="chatSend">إرسال الرسالة</button></div>
+<div class="card" id="chatCard"><h2>💬 دردشتكم الخاصة</h2><p class="small">اتكلموا براحتكم بعيد عن الأسئلة والتحديات.</p><div id="chatMessages" style="max-height:260px;overflow:auto;background:#17111e;border-radius:14px;padding:10px"><p class="small">لسه مفيش رسائل.</p></div><textarea id="chatInput" rows="2" placeholder="اكتب رسالة..." maxlength="1000"></textarea><button class="green" id="chatSend">إرسال الرسالة</button><p class="small" id="chatStatus">لو ظهر خطأ في الإرسال، فغالبًا صلاحيات الدردشة في Firebase محتاجة تحديث.</p><div class="answer"><b>🎙️ المكالمة الصوتية</b><br>المكالمة المباشرة بينكم تحتاج إعداد اتصال صوتي WebRTC وصلاحيات Firebase إضافية؛ لن أضع زرًا وهميًا يوحي إن المايك شغال.</div></div>
 </div>
 </section>
-<div id="helpModal" class="card hidden" style="position:fixed;z-index:30;inset:5%;max-width:650px;margin:auto;overflow:auto;max-height:90vh;background:#211a2a"><h2>📖 شرح لعبة بين قلبين 💕</h2><div class="answer"><b>1️⃣ إنشاء الغرفة</b><br>اكتب اسمك واضغط «إنشاء غرفة».</div><div class="answer"><b>2️⃣ مشاركة الرابط</b><br>اضغط «مشاركة رابط الغرفة» وابعت الرابط لصاحبك أو شريكك.</div><div class="answer"><b>3️⃣ الدخول للغرفة</b><br>الطرف التاني يفتح الرابط من موبايله ويكتب اسمه لو طُلب منه.</div><div class="answer"><b>4️⃣ الأسئلة والتحديات</b><br>اختار اللوحة ورقم السؤال أو التحدي، جاوب واضغط «إرسال». الأرقام بتتفتح بالترتيب والإجابات السابقة بتفضل محفوظة.</div><div class="answer"><b>5️⃣ الدردشة الخاصة</b><br>اكتب رسالتك في صندوق الدردشة واضغط «إرسال الرسالة». الرسائل بتظهر للطرف التاني داخل نفس الغرفة.</div><div class="answer"><b>6️⃣ غرف الأصحاب</b><br>اختار «الأصحاب» قبل إنشاء الغرفة. تستوعب من لاعب واحد إلى 5 لاعبين إجماليًا، وصاحب الغرفة محسوب ضمن العدد. المرتبطين يظلوا شخصين فقط.<br><br><b>7️⃣ قائمة الموجودين</b><br>هتظهر أسماء الموجودين في الغرفة، والدردشة متاحة لكل أعضاء نفس الغرفة.<br><br><b>8️⃣ المايك والصوت</b><br>ميزة المكالمة الصوتية تحتاج إذن الميكروفون واتصال إنترنت وتجهيز اتصال صوتي منفصل.</div><button id="closeHelp">إغلاق الشرح</button></div>
+<div id="helpModal" class="card hidden" style="position:fixed;z-index:30;inset:5%;max-width:650px;margin:auto;overflow:auto;max-height:90vh;background:#211a2a"><h2>📖 شرح لعبة بين قلبين 💕</h2><div class="answer"><b>1️⃣ إنشاء الغرفة</b><br>اكتب اسمك واضغط «إنشاء غرفة».</div><div class="answer"><b>2️⃣ مشاركة الرابط</b><br>اضغط «مشاركة رابط الغرفة» وابعت الرابط لصاحبك أو شريكك.</div><div class="answer"><b>3️⃣ الدخول للغرفة</b><br>الطرف التاني يفتح الرابط من موبايله، يكتب اسمه بنفسه، ثم يضغط «دخول الغرفة».</div><div class="answer"><b>4️⃣ الأسئلة والتحديات</b><br>اختار اللوحة ورقم السؤال أو التحدي، جاوب واضغط «إرسال». الأرقام بتتفتح بالترتيب والإجابات السابقة بتفضل محفوظة.</div><div class="answer"><b>5️⃣ الدردشة الخاصة</b><br>اكتب رسالتك في صندوق الدردشة واضغط «إرسال الرسالة». الرسائل بتظهر للطرف التاني داخل نفس الغرفة.</div><div class="answer"><b>6️⃣ غرف الأصحاب</b><br>اختار «الأصحاب» قبل إنشاء الغرفة. تستوعب من لاعب واحد إلى 5 لاعبين إجماليًا، وصاحب الغرفة محسوب ضمن العدد. المرتبطين يظلوا شخصين فقط.<br><br><b>7️⃣ قائمة الموجودين</b><br>هتظهر أسماء الموجودين في الغرفة، والدردشة متاحة لكل أعضاء نفس الغرفة.<br><br><b>8️⃣ المايك والصوت</b><br>المكالمة الصوتية المباشرة لم تُفعّل بعد؛ تحتاج إعداد WebRTC وصلاحيات اتصال آمن منفصلة.</div><button id="closeHelp">إغلاق الشرح</button></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -42,7 +42,7 @@ const $=id=>document.getElementById(id);
 function hearts(){for(let i=0;i<12;i++){let e=document.createElement('span');e.className='heart';e.textContent=['💗','❤️','💕'][i%3];e.style.left=(Math.random()*100)+'%';e.style.animationDelay=(Math.random()*.5)+'s';$('hearts').appendChild(e);setTimeout(()=>e.remove(),2800)}}
 function msg(t){$('authmsg').textContent=t}
 let autoJoinStarted=false;
-auth.onAuthStateChanged(async u=>{user=u;$('create').disabled=!u;$('join').disabled=!u;if(u){msg('جاهز! اكتب اسمك وأنشئ غرفة أو افتح رابط دعوة.');if(!autoJoinStarted){autoJoinStarted=true;const invited=new URLSearchParams(location.search).get('room');if(invited){$('roomcode').value=invited.toUpperCase();await joinRoom();}}}});
+auth.onAuthStateChanged(u=>{user=u;$('create').disabled=!u;$('join').disabled=!u;if(u){const invited=new URLSearchParams(location.search).get('room');if(invited){$('roomcode').value=invited.toUpperCase();$('join').textContent='دخول الغرفة';msg('اكتب اسمك الأول، ثم اضغط «دخول الغرفة».');}else{msg('اكتب اسمك وأنشئ غرفة أو ادخل بكود الغرفة.');}}});
 auth.signInAnonymously().catch(e=>msg('تعذر تشغيل الدخول السريع. فعّل تسجيل الدخول المجهول من Firebase Authentication ثم أعد فتح الموقع.'));
 function cleanup(){roomListeners.forEach(x=>x.ref.off('value',x.fn));roomListeners=[]}
 function listen(ref,fn){ref.on('value',fn);roomListeners.push({ref,fn})}
@@ -51,42 +51,8 @@ $('login').classList.add('hidden');$('game').classList.remove('hidden');$('rooml
 listen(root.child('members'),snap=>{let m=snap.val()||{};let others=Object.values(m).filter(x=>x&&x.uid!==user.uid);let next=others[0]?.uid||null;let names=Object.values(m).filter(Boolean).map(x=>x.name||'لاعب');$('partner').textContent='الموجودون ('+names.length+'): '+names.join('، ');if(next!==otherUid){otherUid=next;watchedOtherUid=null;if(otherUid){watchOther();if(!$('promptarea').classList.contains('hidden'))loadAnswers();}}});
 if(otherUid)watchOther();
 }
-async function createRoom(){try{let code=Math.random().toString(36).slice(2,8).toUpperCase();let root=db.ref('rooms/'+code);let type=$('roomType').value;await root.child('meta').set({createdBy:user.uid,createdAt:Date.now(),type,maxMembers:type==='friends'?5:2});await root.child('members/slot1').set({uid:user.uid,name:$('name').value.trim()||'صاحب الغرفة'});await enter(code,'slot1')}catch(e){msg('حصل خطأ: '+e.message)}}
-async function joinRoom(){
- try{
-  let code=$('roomcode').value.trim().toUpperCase();
-  if(!code)return msg('اكتب كود الغرفة الأول');
-  let root=db.ref('rooms/'+code);
-  let meta=(await root.child('meta').once('value')).val();
-  if(!meta)return msg('الكود غير صحيح');
-  let type=meta.type||'couple',max=type==='friends'?5:2;
-  let members=(await root.child('members').once('value')).val()||{};
-  let existing=Object.entries(members).find(([k,v])=>v&&v.uid===user.uid);
-  if(existing){
-   $('roomType').value=type;
-   await enter(code,existing[0]);
-   return;
-  }
-  let count=Object.values(members).filter(Boolean).length;
-  if(count>=max)return msg('الغرفة مكتملة بالفعل ('+max+' أشخاص كحد أقصى)');
-  let joinedSlot=null;
-  const player={uid:user.uid,name:$('name').value.trim()||'ضيف الغرفة'};
-  for(let i=1;i<=max;i++){
-   let key='slot'+i;
-   if(members[key])continue;
-   try{
-    await root.child('members/'+key).set(player);
-    joinedSlot=key;
-    break;
-   }catch(writeError){
-    // Try the next individual slot; Firebase rules may permit only specific slots.
-   }
-  }
-  if(!joinedSlot)return msg('تعذر الانضمام: صلاحيات Firebase لا تسمح بإضافة اللاعب في الخانات المتاحة. ابعتلي قواعد قاعدة البيانات لنظبطها مرة واحدة.');
-  $('roomType').value=type;
-  await enter(code,joinedSlot);
- }catch(e){msg('حصل خطأ: '+e.message)}
-}
+async function createRoom(){try{const playerName=$('name').value.trim();if(!playerName){msg('اكتب اسمك الأول عشان يظهر للطرف التاني.');$('name').focus();return;}let code=Math.random().toString(36).slice(2,8).toUpperCase();let root=db.ref('rooms/'+code);let type=$('roomType').value;await root.child('meta').set({createdBy:user.uid,createdAt:Date.now(),type,maxMembers:type==='friends'?5:2});await root.child('members/slot1').set({uid:user.uid,name:playerName});await enter(code,'slot1')}catch(e){msg('حصل خطأ: '+e.message)}}
+async function joinRoom(){try{const playerName=$('name').value.trim();if(!playerName){msg('اكتب اسمك الأول قبل دخول الغرفة.');$('name').focus();return;}let code=$('roomcode').value.trim().toUpperCase();if(!code)return msg('اكتب كود الغرفة الأول');let root=db.ref('rooms/'+code);let meta=(await root.child('meta').once('value')).val();if(!meta)return msg('الكود غير صحيح');let type=meta.type||'couple',max=type==='friends'?5:2;let membersRef=root.child('members');let result=await membersRef.transaction(current=>{let m=current||{};let existing=Object.entries(m).find(([k,v])=>v&&v.uid===user.uid);if(existing)return m;let count=Object.values(m).filter(Boolean).length;if(count>=max)return;let free=1;while(m['slot'+free])free++;m['slot'+free]={uid:user.uid,name:playerName};return m;});if(!result.committed)return msg('الغرفة مكتملة بالفعل ('+max+' أشخاص كحد أقصى)');let entry=Object.entries(result.snapshot.val()||{}).find(([k,v])=>v&&v.uid===user.uid);if(!entry)return msg('تعذر الانضمام للغرفة');$('roomType').value=type;await enter(code,entry[0])}catch(e){msg('حصل خطأ: '+e.message)}}
 $('create').onclick=createRoom;$('join').onclick=joinRoom;
 $('share').onclick=async()=>{const url=new URL(location.href);url.search='?room='+encodeURIComponent(room);url.hash='';try{if(navigator.share){await navigator.share({title:'بين قلبين 💕',text:'ادخل غرفتنا في لعبة بين قلبين',url:url.toString()});}else if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url.toString());$('sharemsg').textContent='تم نسخ رابط الغرفة، ابعته للطرف التاني 💗';}else{$('sharemsg').textContent='انسخ الرابط التالي: '+url.toString();}}catch(e){if(e.name!=='AbortError')$('sharemsg').textContent='الرابط: '+url.toString();}};
 async function showBoard(){
@@ -200,7 +166,7 @@ $('send').onclick=async()=>{
 $('back').onclick=()=>{showBoard()};$('qtab').onclick=()=>{mode='q';showBoard()};$('ctab').onclick=()=>{mode='c';showBoard()};
 function chatRef(){return db.ref('rooms/'+room+'/chat')}
 function renderChat(snapshot){const host=$('chatMessages');const data=snapshot.val()||{};host.innerHTML='';const entries=Object.entries(data).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0)).slice(-100);if(!entries.length){host.innerHTML='<p class="small">لسه مفيش رسائل.</p>';return;}for(const [id,m] of entries){const el=document.createElement('div');el.className='history-item';const who=document.createElement('div');who.className='history-title';who.textContent=(m.uid===user.uid?'أنت':(m.name||'لاعب'))+' • '+new Date(m.createdAt||Date.now()).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});const body=document.createElement('div');body.textContent=m.text||'';el.append(who,body);host.appendChild(el);}host.scrollTop=host.scrollHeight;}
-$('chatSend').onclick=async()=>{const text=$('chatInput').value.trim();if(!text||!room||!user)return;try{await chatRef().push({uid:user.uid,name:$('name').value.trim()||'لاعب',text,createdAt:Date.now()});$('chatInput').value='';}catch(e){alert('تعذر إرسال الرسالة: '+e.message)}};
+$('chatSend').onclick=async()=>{const text=$('chatInput').value.trim();if(!text||!room||!user)return;const status=$('chatStatus');status.textContent='جاري إرسال الرسالة...';try{await chatRef().push({uid:user.uid,name:$('name').value.trim(),text,createdAt:Date.now()});$('chatInput').value='';status.textContent='تم إرسال الرسالة 💗';}catch(e){status.textContent=e.code==='PERMISSION_DENIED'||/permission_denied/i.test(e.message)?'فشل الإرسال: قواعد Firebase لا تسمح بالدردشة حاليًا. نحتاج إضافة صلاحيات chat للأعضاء فقط.':'تعذر إرسال الرسالة: '+e.message;}};
 $('helpBtn').onclick=()=> $('helpModal').classList.remove('hidden');$('closeHelp').onclick=()=> $('helpModal').classList.add('hidden');
 // Chat updates are attached when a room is entered.
 const originalEnter=enter;
