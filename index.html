@@ -52,7 +52,41 @@ listen(root.child('members'),snap=>{let m=snap.val()||{};let others=Object.value
 if(otherUid)watchOther();
 }
 async function createRoom(){try{let code=Math.random().toString(36).slice(2,8).toUpperCase();let root=db.ref('rooms/'+code);let type=$('roomType').value;await root.child('meta').set({createdBy:user.uid,createdAt:Date.now(),type,maxMembers:type==='friends'?5:2});await root.child('members/slot1').set({uid:user.uid,name:$('name').value.trim()||'صاحب الغرفة'});await enter(code,'slot1')}catch(e){msg('حصل خطأ: '+e.message)}}
-async function joinRoom(){try{let code=$('roomcode').value.trim().toUpperCase();if(!code)return msg('اكتب كود الغرفة الأول');let root=db.ref('rooms/'+code);let meta=(await root.child('meta').once('value')).val();if(!meta)return msg('الكود غير صحيح');let type=meta.type||'couple',max=type==='friends'?5:2;let membersRef=root.child('members');let result=await membersRef.transaction(current=>{let m=current||{};let existing=Object.entries(m).find(([k,v])=>v&&v.uid===user.uid);if(existing)return m;let count=Object.values(m).filter(Boolean).length;if(count>=max)return;let free=1;while(m['slot'+free])free++;m['slot'+free]={uid:user.uid,name:$('name').value.trim()||'ضيف الغرفة'};return m;});if(!result.committed)return msg('الغرفة مكتملة بالفعل ('+max+' أشخاص كحد أقصى)');let entry=Object.entries(result.snapshot.val()||{}).find(([k,v])=>v&&v.uid===user.uid);if(!entry)return msg('تعذر الانضمام للغرفة');$('roomType').value=type;await enter(code,entry[0])}catch(e){msg('حصل خطأ: '+e.message)}}
+async function joinRoom(){
+ try{
+  let code=$('roomcode').value.trim().toUpperCase();
+  if(!code)return msg('اكتب كود الغرفة الأول');
+  let root=db.ref('rooms/'+code);
+  let meta=(await root.child('meta').once('value')).val();
+  if(!meta)return msg('الكود غير صحيح');
+  let type=meta.type||'couple',max=type==='friends'?5:2;
+  let members=(await root.child('members').once('value')).val()||{};
+  let existing=Object.entries(members).find(([k,v])=>v&&v.uid===user.uid);
+  if(existing){
+   $('roomType').value=type;
+   await enter(code,existing[0]);
+   return;
+  }
+  let count=Object.values(members).filter(Boolean).length;
+  if(count>=max)return msg('الغرفة مكتملة بالفعل ('+max+' أشخاص كحد أقصى)');
+  let joinedSlot=null;
+  const player={uid:user.uid,name:$('name').value.trim()||'ضيف الغرفة'};
+  for(let i=1;i<=max;i++){
+   let key='slot'+i;
+   if(members[key])continue;
+   try{
+    await root.child('members/'+key).set(player);
+    joinedSlot=key;
+    break;
+   }catch(writeError){
+    // Try the next individual slot; Firebase rules may permit only specific slots.
+   }
+  }
+  if(!joinedSlot)return msg('تعذر الانضمام: صلاحيات Firebase لا تسمح بإضافة اللاعب في الخانات المتاحة. ابعتلي قواعد قاعدة البيانات لنظبطها مرة واحدة.');
+  $('roomType').value=type;
+  await enter(code,joinedSlot);
+ }catch(e){msg('حصل خطأ: '+e.message)}
+}
 $('create').onclick=createRoom;$('join').onclick=joinRoom;
 $('share').onclick=async()=>{const url=new URL(location.href);url.search='?room='+encodeURIComponent(room);url.hash='';try{if(navigator.share){await navigator.share({title:'بين قلبين 💕',text:'ادخل غرفتنا في لعبة بين قلبين',url:url.toString()});}else if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url.toString());$('sharemsg').textContent='تم نسخ رابط الغرفة، ابعته للطرف التاني 💗';}else{$('sharemsg').textContent='انسخ الرابط التالي: '+url.toString();}}catch(e){if(e.name!=='AbortError')$('sharemsg').textContent='الرابط: '+url.toString();}};
 async function showBoard(){
